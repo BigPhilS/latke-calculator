@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Latke Equation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: deadpan academic paper about a very serious kitchen emergency
+   IDEA: a frying-pan control panel on Erev Shabbat Chanuka
+   PICTURE: a pan of golden latkes, bitten in proportion to kitchen grazing
+   COLOUR and TYPE: Chanuka blue field, oil gold, white; Rubik + Inter
+   LAYOUT: title, live pan + big answer, inputs, then the full equation */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1428);--ink:light-dark(#0f1b33,#eef2fa);--mut:light-dark(#4a5876,#a9b6d0);--blue:#123a7a;--blue2:light-dark(#e9eff9,#13213d);--gold:#f4b400;--line:light-dark(#d6deeb,#26375a);--warn:#c8341f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.hero p{max-width:66ch;margin:12px 0 0;color:#d7e2f5;font-size:17px}
+</style>
+<header class="band hero"><div class="wrap">
+<h1>The Latke Equation</h1>
+<p>How fast must the potatoes be peeled, grated and fried so that, after everyone hovering by the stove has helped themselves, there are still enough latkes for dinner — and all before Shabbat comes in?</p>
+</div></header>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.res{background:var(--blue2);border-radius:20px;padding:clamp(18px,2.5vw,30px);position:sticky;top:16px}
+@media(max-width:860px){.res{position:static}}
+.pan{width:100%;height:auto;display:block;max-height:300px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+.big div{background:var(--bg);border-radius:14px;padding:14px 16px}
+.big b{display:block;font:800 clamp(30px,5vw,44px)/1 Rubik,sans-serif;color:var(--ink)}
+.big span{font-size:14px;color:var(--mut)}
+.verdict{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-weight:600;background:var(--gold);color:#1d1400}
+.verdict.bad{background:var(--warn);color:#fff}
+.out{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.out td{padding:7px 0;border-bottom:1px solid var(--line)}.out td+td{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font:700 20px Rubik,sans-serif;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:14px;color:var(--mut)}
+label i{font-style:normal;font-family:Georgia,serif;color:var(--ink)}
+input{width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink)}
+.chk input{width:22px;height:22px;min-height:0;margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+</style>
+<main class="band"><div class="wrap calc">
+<section class="res" aria-live="polite">
+<svg class="pan" id="pan" viewBox="0 0 400 260" role="img" aria-label="Frying pan of latkes"></svg>
+<div class="big">
+<div><b id="o-sec">–</b><span>seconds per potato, peeled and grated</span></div>
+<div><b id="o-rate">–</b><span>latkes off the pan per minute</span></div>
+</div>
+<p class="verdict" id="verdict">Calculating…</p>
+<table class="out"><tbody id="tbl"></tbody></table>
+</section>
+
+<form id="f" autocomplete="off">
+<fieldset><legend>Dinner</legend><div class="grid">
+<label>Diners at the table, <i>N</i><input id="N" type="number" min="1" step="1" value="16"></label>
+<label>Latkes per diner, <i>λ</i><input id="lam" type="number" min="0.5" step="0.5" value="4"></label>
+<label>Safety margin, <i>s</i> (%)<input id="s" type="number" min="0" step="1" value="10"></label>
+</div></fieldset>
+
+<fieldset><legend>The kitchen grazers</legend><div class="grid">
+<label>Residents hovering, <i>G<sub>r</sub></i><input id="Gr" type="number" min="0" step="1" value="4"></label>
+<label>Non-residents hovering, <i>G<sub>e</sub></i><input id="Ge" type="number" min="0" step="1" value="3"></label>
+<label>Non-resident shamelessness, <i>σ</i><input id="sig" type="number" min="0" step="0.1" value="1.6"></label>
+<label>Snatch coefficient per grazer, <i>κ</i><input id="ka" type="number" min="0" step="0.01" value="0.08"></label>
+<label>Smell build-up time, <i>τ<sub>s</sub></i> (min)<input id="ts" type="number" min="1" step="1" value="15"></label>
+</div></fieldset>
+
+<fieldset><legend>The Shabbat deadline</legend><div class="grid">
+<label>Start peeling, <i>t<sub>0</sub></i><input id="t0" type="time" value="13:30"></label>
+<label>Shabbat candle lighting<input id="tc" type="time" value="16:15"></label>
+<label>Chanukiah lighting before Shabbat (min)<input id="dch" type="number" min="0" step="1" value="10"></label>
+<label>Clean-up and hot plate (min)<input id="dcl" type="number" min="0" step="1" value="20"></label>
+</div><p class="note">Sample times. Check your own community's candle-lighting time.</p></fieldset>
+
+<fieldset><legend>Potatoes and pans</legend><div class="grid">
+<label>Latkes per potato, <i>k</i><input id="k" type="number" min="0.5" step="0.5" value="3"></label>
+<label>Potatoes per person per min, <i>r</i><input id="r" type="number" min="0.1" step="0.1" value="1.2"></label>
+<label>Latkes per pan, <i>c</i><input id="c" type="number" min="1" step="1" value="6"></label>
+<label>Minutes per side, <i>τ<sub>side</sub></i><input id="side" type="number" min="0.5" step="0.5" value="3.5"></label>
+<label>Oil recovery per batch, <i>τ<sub>oil</sub></i> (min)<input id="oil" type="number" min="0" step="0.5" value="1"></label>
+<label>Burnt or "quality-tested", <i>β</i> (%)<input id="b" type="number" min="0" max="90" step="1" value="5"></label>
+<label>Oil absorbed per latke, <i>v</i> (ml)<input id="v" type="number" min="0" step="1" value="8"></label>
+<label>Starting oil per pan, <i>V<sub>0</sub></i> (ml)<input id="V0" type="number" min="0" step="10" value="250"></label>
+<label class="chk"><input id="fp" type="checkbox"> Food processor (<i>η</i> = 5)</label>
+<label class="chk"><input id="mir" type="checkbox"> Rely on a miracle (<i>μ</i> = 8)</label>
+</div></fieldset>
+
+<fieldset><legend>Prices</legend><div class="grid">
+<label>Potatoes, <i>p<sub>pot</sub></i> (₪ per kg)<input id="ppot" type="number" min="0" step="0.5" value="6"></label>
+<label>Oil, <i>p<sub>oil</sub></i> (₪ per litre)<input id="poil" type="number" min="0" step="0.5" value="12"></label>
+<label>Weight per potato, <i>w</i> (kg)<input id="w" type="number" min="0.05" step="0.05" value="0.2"></label>
+</div></fieldset>
+<button type="button" id="reset">Reset to defaults</button>
+</form>
+</div></main>
+
+<style>
+.viz h2{font-size:clamp(28px,4vw,40px)}
+.lede{font-size:clamp(18px,2.2vw,22px);max-width:60ch;margin:12px 0 24px}
+.lede b{background:var(--gold);color:#1d1400;padding:0 6px;border-radius:4px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px)}
+@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2vw,24px)}
+.card.wide{grid-column:1/-1}
+.card h3{font-size:20px;margin-bottom:6px}
+.card p{margin:4px 0 10px;color:var(--mut);font-size:15px}
+.fig{position:relative;min-height:340px}.fig.sm{min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:6px 0 10px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.bar div{height:100%}
+.brow{margin-bottom:18px}.brow h4{margin:0;font:600 15px Inter,sans-serif}
+.blist{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;font-size:14px;margin-top:6px}
+.blist span:nth-child(3n+2),.blist span:nth-child(3n){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.blist span:nth-child(3n+1)::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--k)}
+</style>
+<section class="band viz"><div class="wrap">
+<h2>Production, shrinkage and what it costs</h2>
+<p class="lede" id="lede">Calculating…</p>
+<div class="cards">
+<div class="card wide"><h3>Latke production up to Shabbat</h3>
+<p>Cumulative latkes fried, split by where each one ended up.</p>
+<div class="key"><span style="--k:#123a7a">Kept for dinner</span><span style="--k:#c8341f">Eaten from the pan</span><span style="--k:#8b93a3">Burnt or "tested"</span><span style="--k:#f4b400">Needed for dinner</span></div>
+<div class="fig"><svg id="ch1" role="img" aria-label="Cumulative latke production chart"></svg></div></div>
+<div class="card"><h3>Where the shekels go</h3><p>Total ingredient cost, by what happened to the latke and by ingredient.</p><div id="bars"></div></div>
+<div class="card"><h3>What each extra visitor costs</h3><p id="marg"></p>
+<div class="key"><span style="--k:#123a7a">Total cost</span><span style="--k:#c8341f">Of which shrinkage</span></div>
+<div class="fig sm"><svg id="ch2" role="img" aria-label="Cost against number of non-resident grazers"></svg></div></div>
+</div>
+</div></section>
+
+<style>
+.eq{background:var(--blue2)}
+.eq h2{font-size:clamp(28px,4vw,40px)}
+.eq p,.eq li{max-width:70ch}
+.m{overflow-x:auto;padding:6px 0;margin:10px 0 18px}
+.eq ol{padding-left:1.2em}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 24px;font-size:15px;color:var(--mut);padding:0;list-style:none}
+.legend b{color:var(--ink);font-family:Georgia,serif;font-weight:400}
+</style>
+<section class="band eq"><div class="wrap">
+<h2>The model, in full</h2>
+<p>Grazers take a share of every batch as it comes off the pan. That share grows as the smell spreads through the house, saturating at 1 − e<sup>−Γ</sup>. Setting what reaches the table equal to what dinner needs:</p>
+<div class="m">\[ N\lambda(1+s)\;=\;\int_{0}^{T}\dot P\,(1-\beta)\,\exp\!\Big[-\Gamma\big(1-e^{-t/\tau_s}\big)\Big]\,dt \]</div>
+<p>Substituting <i>u</i> = e<sup>−t/τ<sub>s</sub></sup> gives the required frying rate in closed form, through the exponential integral:</p>
+<div class="m">\[ \boxed{\;\dot P^{*}=\frac{N\lambda(1+s)}{(1-\beta)\,\tau_s\,e^{-\Gamma}\Big[\operatorname{Ei}(\Gamma)-\operatorname{Ei}\!\big(\Gamma e^{-T/\tau_s}\big)\Big]}\;} \]</div>
+<p>where</p>
+<div class="m">\[ \Gamma=\kappa\,\big(G_r+\sigma G_e\big),\qquad T=\big(t_{\text{Shabbat}}-t_0\big)-\Delta_{\text{chanukiah}}-\Delta_{\text{clean}}-\frac{c}{k\,\eta\,r},\qquad \operatorname{Ei}(x)=\gamma+\ln x+\sum_{n=1}^{\infty}\frac{x^{n}}{n\cdot n!} \]</div>
+<p>Everything else follows:</p>
+<div class="m">\[ \tau_{\text{potato}}=\frac{60\,k}{\dot P^{*}}\ \text{s},\qquad H=\left\lceil\frac{\dot P^{*}}{k\,\eta\,r}\right\rceil,\qquad n_{\text{pan}}=\left\lceil\frac{\dot P^{*}\,(2\tau_{\text{side}}+\tau_{\text{oil}})}{c}\right\rceil,\qquad M=\left\lceil\frac{\dot P^{*}T}{k}\right\rceil \]</div>
+<div class="m">\[ L_{\text{kitchen}}=\dot P^{*}(1-\beta)\Big(T-\tau_s e^{-\Gamma}\big[\operatorname{Ei}(\Gamma)-\operatorname{Ei}(\Gamma e^{-T/\tau_s})\big]\Big),\qquad \text{share}_{\text{non-res}}=\frac{\sigma G_e}{G_r+\sigma G_e},\qquad V_{\text{oil}}=\frac{n_{\text{pan}}V_0+v\,\dot P^{*}T}{\mu} \]</div>
+<div class="m">\[ c_{\ell}=\underbrace{\frac{p_{\text{pot}}\,w}{k}}_{\text{potato per latke}}+\underbrace{\frac{p_{\text{oil}}\,v}{1000\,\mu}}_{\text{oil per latke}},\qquad C=p_{\text{pot}}\,w\,M+\frac{p_{\text{oil}}\,V_{\text{oil}}}{1000},\qquad C_{\text{shrink}}=c_{\ell}\,L_{\text{kitchen}} \]</div>
+<p>And the marginal cost of one more visitor who doesn't live here (ignoring the whole-potato and whole-pan rounding):</p>
+<div class="m">\[ \frac{\partial C}{\partial G_e}=c_{\ell}\,T\,\kappa\,\sigma\,\frac{\dot P^{*}}{\Psi}\int_{0}^{T}\big(1-e^{-t/\tau_s}\big)\,e^{-\Gamma\left(1-e^{-t/\tau_s}\right)}\,dt,\qquad \Psi=\tau_s e^{-\Gamma}\Big[\operatorname{Ei}(\Gamma)-\operatorname{Ei}\big(\Gamma e^{-T/\tau_s}\big)\Big] \]</div>
+<ul class="legend">
+<li><b>Ṗ*</b> latkes fried per minute</li><li><b>Γ</b> grazing pressure</li>
+<li><b>κ</b> snatch coefficient per grazer</li><li><b>σ</b> non-resident shamelessness</li>
+<li><b>τ<sub>s</sub></b> time for the smell to fill the house</li><li><b>T</b> frying window before Shabbat</li>
+<li><b>β</b> burnt or "quality-tested" fraction</li><li><b>k</b> latkes per potato</li>
+<li><b>r</b> potatoes per person per minute</li><li><b>η</b> food-processor multiplier</li>
+<li><b>H</b> people needed peeling and grating</li><li><b>c</b> latkes per pan</li>
+<li><b>M</b> potatoes to buy</li><li><b>μ</b> Maccabean miracle coefficient (1, or 8 in emergencies)</li>
+<li><b>p<sub>pot</sub>, p<sub>oil</sub></b> ₪ per kg, ₪ per litre</li><li><b>w</b> kg per potato</li><li><b>c<sub>ℓ</sub></b> ingredient cost per latke</li><li><b>C<sub>shrink</sub></b> cost of latkes eaten from the pan</li><li><b>γ</b> Euler–Mascheroni constant, 0.5772…</li><li><b>L<sub>kitchen</sub></b> latkes eaten standing up</li>
+</ul>
+<p class="note">A light-hearted model. The maths is real; the coefficients are guesses.</p>
+</div></section>
+
+<script>
+window.MathJax={tex:{inlineMath:[]},svg:{fontCache:'global'}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+<script>
+{
+const IDS=['N','lam','s','Gr','Ge','sig','ka','ts','t0','tc','dch','dcl','k','r','c','side','oil','b','v','V0','fp','mir','ppot','poil','w'];
+const $=id=>document.getElementById(id);
+const DEF={};IDS.forEach(i=>{const e=$(i);DEF[i]=e.type==='checkbox'?e.checked:e.value});
+const EG=0.5772156649015329;
+const Ei=x=>{let s=0,t=1;for(let n=1;n<400;n++){t*=x/n;s+=t/n;if(Math.abs(t/n)<1e-15*Math.abs(s))break}return EG+Math.log(x)+s};
+const num=i=>{const v=parseFloat($(i).value);return isFinite(v)?v:0};
+const mins=v=>{const [h,m]=(v||'0:0').split(':').map(Number);return h*60+m};
+const clock=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,mm=((m%60)+60)%60;return h+':'+String(mm).padStart(2,'0')};
+const f0=x=>Math.round(x).toLocaleString('en-GB'),f1=x=>x.toLocaleString('en-GB',{maximumFractionDigits:1,minimumFractionDigits:1});
+const sh=x=>'₪'+x.toLocaleString('en-GB',{maximumFractionDigits:2,minimumFractionDigits:2});
+const BLUE='#123a7a',RED='#c8341f',GREY='#8b93a3',GOLD='#f4b400';
+
+function read(){
+  return {N:num('N'),lam:num('lam'),s:num('s')/100,b:Math.min(num('b'),90)/100,k:num('k')||1,Gr:num('Gr'),Ge:num('Ge'),sig:num('sig'),ka:num('ka'),ts:num('ts')||1,c:num('c')||1,side:num('side'),oil:num('oil'),r:num('r')||0.1,v:num('v'),V0:num('V0'),eta:$('fp').checked?5:1,mu:$('mir').checked?8:1,ppot:num('ppot'),poil:num('poil'),w:num('w'),t0:mins($('t0').value),tc:mins($('tc').value),dch:num('dch'),dcl:num('dcl')};
+}
+function model(p){
+  const lead=p.c/(p.k*p.eta*p.r);
+  const T=(p.tc-p.t0)-p.dch-p.dcl-lead;
+  const need=p.N*p.lam*(1+p.s),G=p.ka*(p.Gr+p.sig*p.Ge);
+  if(T<=0)return {ok:false,G,T,need};
+  const Psi=t=>G>1e-9?p.ts*Math.exp(-G)*(Ei(G)-Ei(G*Math.exp(-t/p.ts))):t;
+  const PsiT=Psi(T),P=need/((1-p.b)*PsiT);
+  const L=P*T,eaten=P*(1-p.b)*(T-PsiT),burnt=L*p.b;
+  const pans=Math.ceil(P*(2*p.side+p.oil)/p.c),H=Math.ceil(P/(p.k*p.eta*p.r)),M=Math.ceil(L/p.k);
+  const Vo=(pans*p.V0+p.v*L)/p.mu;
+  const kg=M*p.w,cPot=kg*p.ppot,cOil=Vo/1000*p.poil,cost=cPot+cOil;
+  const unit=p.ppot*p.w/p.k+p.poil*p.v/(1000*p.mu);
+  const fixed=cost-unit*L; // whole-potato rounding and starting oil
+  return {ok:true,G,T,lead,need,Psi,PsiT,P,L,eaten,burnt,pans,H,M,Vo,kg,cPot,cOil,cost,unit,fixed,shrink:unit*eaten,nonres:p.Gr+p.sig*p.Ge>0?p.sig*p.Ge/(p.Gr+p.sig*p.Ge):0};
+}
+
+const pan=$('pan');
+function drawPan(frac){
+  const pos=[[150,105],[200,92],[250,105],[128,145],[178,140],[228,140],[275,145],[150,185],[200,190],[250,185]];
+  const bit=Math.round(frac*pos.length);
+  let h='<defs><radialGradient id="lk" cx=".4" cy=".35"><stop offset="0" stop-color="#ffd76a"/><stop offset=".7" stop-color="#e09a1c"/><stop offset="1" stop-color="#9a5a0c"/></radialGradient><radialGradient id="pn" cx=".5" cy=".4"><stop offset="0" stop-color="#4a5266"/><stop offset="1" stop-color="#1c2130"/></radialGradient></defs>';
+  h+='<rect x="320" y="128" width="78" height="22" rx="11" fill="#2a2f3c"/><ellipse cx="200" cy="150" rx="150" ry="104" fill="#11151f"/><ellipse cx="200" cy="142" rx="146" ry="100" fill="url(#pn)"/><ellipse cx="200" cy="142" rx="128" ry="84" fill="#c9952a" opacity=".35"/>';
+  pos.forEach(([x,y],i)=>{
+    h+=`<ellipse cx="${x}" cy="${y+3}" rx="29" ry="22" fill="#000" opacity=".25"/><ellipse cx="${x}" cy="${y}" rx="29" ry="22" fill="url(#lk)"/>`;
+    if(i<bit)h+=`<circle cx="${x+22}" cy="${y-12}" r="11" fill="#2f3547"/><circle cx="${x+10}" cy="${y-20}" r="8" fill="#2f3547"/>`;
+  });
+  h+=`<text x="200" y="250" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" fill="currentColor">${bit} of ${pos.length} bitten at peak grazing</text>`;
+  pan.innerHTML=h;
+}
+
+let cur=null,curP=null,sweep=[];
+const ink=()=>getComputedStyle(document.body).color;
+function axes(W,H,l,r,t,b,ymax,fmt){
+  let g='';const n=4;
+  for(let i=0;i<=n;i++){const v=ymax*i/n,y=H-b-(H-b-t)*i/n;g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${l-6}" y="${y+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${fmt(v)}</text>`}
+  return g;
+}
+function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x||1)));const m=x/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p}
+
+function drawTimeline(){
+  const s=$('ch1'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  s.style.color=ink();
+  if(!cur||!cur.ok){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor">No frying window before Shabbat.</text>`;return}
+  const m=cur,p=curP,narrow=W<520,l=narrow?36:48,r=narrow?10:70,t=16,b=30;
+  const ymax=nice(Math.max(m.L,m.need)*1.05);
+  const X=tt=>l+(W-l-r)*tt/m.T,Y=v=>H-b-(H-b-t)*v/ymax;
+  const n=80,pts=[];for(let i=0;i<=n;i++){const tt=m.T*i/n,fr=m.P*tt,tab=m.P*(1-p.b)*m.Psi(tt),bu=fr*p.b;pts.push([tt,tab,fr-bu,fr])}
+  const area=(lo,hi,col)=>{let d='M'+pts.map(q=>X(q[0]).toFixed(1)+','+Y(q[hi]).toFixed(1)).join('L');d+='L'+pts.slice().reverse().map(q=>X(q[0]).toFixed(1)+','+Y(lo<0?0:q[lo]).toFixed(1)).join('L')+'Z';return `<path d="${d}" fill="${col}"/>`};
+  let g=axes(W,H,l,r,t,b,ymax,v=>f0(v));
+  g+=area(-1,1,BLUE)+area(1,2,RED)+area(2,3,GREY);
+  const step=m.T>150?60:30,start=p.t0+m.lead;
+  for(let c=Math.ceil(start/step)*step;c<=start+m.T;c+=step){if(narrow&&(c/step)%2)continue;const x=X(c-start);g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${clock(c)}</text>`}
+  const yn=Y(m.need);
+  g+=`<line x1="${l}" x2="${W-r}" y1="${yn}" y2="${yn}" stroke="${GOLD}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  g+=`<text x="${l+8}" y="${yn-8}" font-size="13" font-weight="600" fill="currentColor">Dinner needs ${f0(m.need)}</text>`;
+  g+=`<line x1="${X(m.T)}" x2="${X(m.T)}" y1="${t}" y2="${H-b}" stroke="currentColor" stroke-width="1.5"/>`;
+  if(!narrow){const yE=(Y(m.need)+Y(m.L-m.burnt))/2;g+=`<text x="${X(m.T)+8}" y="${t+12}" font-size="12" fill="currentColor">Shabbat</text><text x="${X(m.T)+8}" y="${t+28}" font-size="12" fill="currentColor" opacity=".7">prep ends</text><text x="${X(m.T)+8}" y="${yE+4}" font-size="13" font-weight="600" fill="${RED}">${f0(m.eaten)} eaten</text>`}
+  s.innerHTML=g;
+}
+
+function drawSweep(){
+  const s=$('ch2'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  s.style.color=ink();
+  const ok=sweep.filter(q=>q.m.ok);if(!ok.length){s.innerHTML='';return}
+  const narrow=W<420,l=narrow?40:50,r=14,t=16,b=34;
+  const gmax=sweep[sweep.length-1].g,ymax=nice(Math.max(...ok.map(q=>q.m.cost))*1.05);
+  const X=g=>l+(W-l-r)*g/gmax,Y=v=>H-b-(H-b-t)*v/ymax;
+  let g=axes(W,H,l,r,t,b,ymax,v=>'₪'+f0(v));
+  const line=(k,col)=>`<path d="M${ok.map(q=>X(q.g).toFixed(1)+','+Y(q.m[k]).toFixed(1)).join('L')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+  g+=line('cost',BLUE)+line('shrink',RED);
+  ok.forEach(q=>{if(narrow&&q.g%2)return;g+=`<text x="${X(q.g)}" y="${H-14}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${q.g}</text>`});
+  g+=`<text x="${(l+W-r)/2}" y="${H}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">Non-residents in the kitchen</text>`;
+  const c=ok.find(q=>q.g===curP.Ge);
+  if(c){g+=`<circle cx="${X(c.g)}" cy="${Y(c.m.cost)}" r="6" fill="${GOLD}" stroke="${BLUE}" stroke-width="2"/>`;const right=X(c.g)>W*0.65;g+=`<text x="${X(c.g)+(right?-10:10)}" y="${Y(c.m.cost)-10}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="600" fill="currentColor">Tonight: ${sh(c.m.cost)}</text>`}
+  s.innerHTML=g;
+}
+
+function bars(m){
+  const tot=m.cost||1;
+  const servedC=m.unit*(m.L-m.eaten-m.burnt)+m.fixed;
+  const rows=[
+    {h:'By what happened to the latke',segs:[['Kept for dinner',servedC,BLUE],['Eaten from the pan',m.shrink,RED],['Burnt or "tested"',m.unit*m.burnt,GREY]]},
+    {h:'By ingredient',segs:[[`Potatoes, ${f1(m.kg)} kg`,m.cPot,'#c98a1a'],[`Oil, ${f1(m.Vo/1000)} litres`,m.cOil,GOLD]]}
+  ];
+  $('bars').innerHTML=rows.map(r=>`<div class="brow"><h4>${r.h}</h4><div class="bar">${r.segs.map(([n,v,c])=>`<div style="width:${Math.max(0,v/tot*100).toFixed(2)}%;background:${c}" title="${n}"></div>`).join('')}</div><div class="blist">${r.segs.map(([n,v,c])=>`<span style="--k:${c}">${n}</span><span>${sh(v)}</span><span>${f0(v/tot*100)}%</span>`).join('')}</div></div>`).join('')
+  +`<div class="blist" style="border-top:1px solid var(--line);padding-top:8px"><span style="--k:transparent"><b>Total</b></span><span><b>${sh(m.cost)}</b></span><span></span><span style="--k:transparent">Per latke reaching the table</span><span>${sh(m.cost/m.need)}</span><span></span></div>`;
+}
+
+function calc(){
+  const p=read(),m=model(p);cur=m;curP=p;
+  const v_=$('verdict'),tb=$('tbl');
+  const gmax=Math.max(10,p.Ge+3);sweep=[];for(let g=0;g<=gmax;g++)sweep.push({g,m:model({...p,Ge:g})});
+  if(!m.ok){$('o-sec').textContent='∞';$('o-rate').textContent='∞';v_.className='verdict bad';v_.textContent='Shabbat arrives before the first latke. Start earlier, or serve the potatoes raw.';tb.innerHTML='';$('lede').textContent='No frying window before Shabbat, so nothing to chart.';$('bars').innerHTML='';$('marg').textContent='';drawPan(1-Math.exp(-m.G));drawTimeline();drawSweep();return}
+  const sec=60*p.k/m.P;
+  $('o-sec').textContent=sec>=10?f0(sec):f1(sec);
+  $('o-rate').textContent=f1(m.P);
+  const peak=1-Math.exp(-m.G);
+  let msg,bad=false;
+  if(m.pans>4){msg=`You need ${m.pans} pans going at once. That is a restaurant, not a kitchen.`;bad=true}
+  else if(m.H>4){msg=`You need ${m.H} people grating. Recruit some of the grazers.`;bad=true}
+  else if(peak>.75){msg='The grazers take most of every batch. Consider closing the kitchen door.';bad=true}
+  else msg=`Achievable. ${m.pans} pan${m.pans>1?'s':''}, ${m.H} grater${m.H>1?'s':''}, and ${f0(m.eaten)} latkes will never reach the table.`;
+  v_.className='verdict'+(bad?' bad':'');v_.textContent=msg;
+  const rows=[['Frying window, T',f0(m.T)+' min'],['Latkes to fry in total',f0(m.L)],['Served at dinner (with margin)',f0(m.need)],['Eaten straight from the pan',f0(m.eaten)],['… of which by non-residents',f0(m.eaten*m.nonres)],['Burnt or "quality-tested"',f0(m.burnt)],['Peak share of each batch taken',f0(peak*100)+'%'],['Potatoes to buy, M',f0(m.M)+' ('+f1(m.kg)+' kg)'],['People peeling and grating, H',f0(m.H)],['Pans on the hob',f0(m.pans)],['Oil needed',f1(m.Vo/1000)+' litres'+(p.mu>1?' (miraculously)':'')],['Total ingredient cost, C',sh(m.cost)],['Cost of shrinkage, C<sub>shrink</sub>',sh(m.shrink)]];
+  tb.innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  drawPan(peak);
+  const z=model({...p,Gr:0,Ge:0});
+  const prem=z.ok?m.cost-z.cost:0;
+  $('lede').innerHTML=`Kitchen grazing adds <b>${sh(prem)}</b> to tonight's bill, ${f0(prem/m.cost*100)}% of the ${sh(m.cost)} total, and ${f0(m.L-(z.ok?z.L:0))} extra latkes to fry.`;
+  const nx=sweep.find(q=>q.g===p.Ge+1);
+  const mc=nx&&nx.m.ok?nx.m.cost-m.cost:0;
+  $('marg').textContent=`One more non-resident would add about ${sh(mc)} and ${f0(nx&&nx.m.ok?nx.m.eaten-m.eaten:0)} more latkes eaten from the pan. Every latke costs ${sh(m.unit)} in ingredients.`;
+  bars(m);drawTimeline();drawSweep();
+  try{const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('latke-eq',JSON.stringify(o))}catch(e){}
+}
+try{const o=JSON.parse(localStorage.getItem('latke-eq')||'null');if(o)IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=!!o[i];else e.value=o[i]}})}catch(e){}
+$('f').addEventListener('input',calc);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{IDS.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=DEF[i];else e.value=DEF[i]});calc()});
+calc();
+const ro1=new ResizeObserver(drawTimeline);ro1.observe($('ch1'));
+const ro2=new ResizeObserver(drawSweep);ro2.observe($('ch2'));
+}
+</script>
+</body>
+</html>
