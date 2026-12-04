@@ -4,7 +4,7 @@ A tongue-in-cheek but mathematically real model of Chanuka latke production. It 
 
 It treats the kitchen as a supply chain, with throughput, capacity constraints, a hard delivery deadline and production-floor shrinkage, and it costs the whole operation.
 
-**Live calculator:** [link]
+**Live calculator:** https://bigphils.github.io/latke-calculator/ 
 
 ---
 
